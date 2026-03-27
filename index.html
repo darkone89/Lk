@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Base Conversion Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      color: #e0e0e0;
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .calculator {
+      background: #16213e;
+      border: 1px solid #0f3460;
+      border-radius: 12px;
+      padding: 32px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.2rem;
+      color: #00d4ff;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 28px;
+    }
+
+    .base-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .base-label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #888;
+      letter-spacing: 1px;
+      width: 60px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .base-label span {
+      display: block;
+      font-size: 0.65rem;
+      color: #555;
+      font-weight: normal;
+    }
+
+    .base-input {
+      flex: 1;
+      background: #0d1b2a;
+      border: 1px solid #1e3a5f;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      color: #e0e0e0;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      text-transform: uppercase;
+    }
+
+    .base-input:focus {
+      border-color: #00d4ff;
+      background: #0f2236;
+    }
+
+    .base-input.active {
+      border-color: #00d4ff;
+      color: #fff;
+    }
+
+    .base-input.error {
+      border-color: #ff4444;
+      color: #ff6666;
+    }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid #1e3a5f;
+      border-radius: 4px;
+      color: #555;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      transition: color 0.2s, border-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      color: #00d4ff;
+      border-color: #00d4ff;
+    }
+
+    .copy-btn.copied {
+      color: #00ff88;
+      border-color: #00ff88;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #1e3a5f;
+      margin: 20px 0;
+    }
+
+    .custom-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .custom-base-label {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #888;
+      letter-spacing: 1px;
+      width: 60px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .custom-base-input {
+      width: 52px;
+      background: #0d1b2a;
+      border: 1px solid #1e3a5f;
+      border-radius: 6px;
+      padding: 10px 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      color: #e0e0e0;
+      outline: none;
+      text-align: center;
+      transition: border-color 0.2s;
+      flex-shrink: 0;
+    }
+
+    .custom-base-input:focus {
+      border-color: #00d4ff;
+    }
+
+    .custom-value-input {
+      flex: 1;
+      background: #0d1b2a;
+      border: 1px solid #1e3a5f;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      color: #e0e0e0;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      text-transform: uppercase;
+    }
+
+    .custom-value-input:focus {
+      border-color: #00d4ff;
+      background: #0f2236;
+    }
+
+    .custom-value-input.active {
+      border-color: #00d4ff;
+    }
+
+    .custom-value-input.error {
+      border-color: #ff4444;
+      color: #ff6666;
+    }
+
+    .bit-display {
+      margin-top: 20px;
+      background: #0d1b2a;
+      border: 1px solid #1e3a5f;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .bit-display-title {
+      font-size: 0.65rem;
+      color: #555;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .bit-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: flex-end;
+    }
+
+    .bit-group {
+      display: flex;
+      gap: 1px;
+    }
+
+    .bit {
+      width: 22px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: bold;
+      border-radius: 3px;
+      background: #1a2a3a;
+      color: #2a5a7a;
+      border: 1px solid #1e3a5f;
+      transition: all 0.15s;
+      cursor: default;
+      user-select: none;
+    }
+
+    .bit.on {
+      background: #003d5c;
+      color: #00d4ff;
+      border-color: #00d4ff55;
+    }
+
+    .bit-label-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .bit-index {
+      width: 22px;
+      text-align: center;
+      font-size: 0.5rem;
+      color: #444;
+    }
+
+    .status-bar {
+      margin-top: 16px;
+      font-size: 0.7rem;
+      color: #555;
+      text-align: center;
+      min-height: 16px;
+    }
+
+    .status-bar.ok { color: #00ff88; }
+    .status-bar.err { color: #ff4444; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <h1>Base Converter</h1>
+
+    <div class="base-row">
+      <div class="base-label">HEX<span>base 16</span></div>
+      <input class="base-input" id="hex" placeholder="0" data-base="16">
+      <button class="copy-btn" onclick="copyValue('hex')">copy</button>
+    </div>
+
+    <div class="base-row">
+      <div class="base-label">DEC<span>base 10</span></div>
+      <input class="base-input" id="dec" placeholder="0" data-base="10">
+      <button class="copy-btn" onclick="copyValue('dec')">copy</button>
+    </div>
+
+    <div class="base-row">
+      <div class="base-label">OCT<span>base 8</span></div>
+      <input class="base-input" id="oct" placeholder="0" data-base="8">
+      <button class="copy-btn" onclick="copyValue('oct')">copy</button>
+    </div>
+
+    <div class="base-row">
+      <div class="base-label">BIN<span>base 2</span></div>
+      <input class="base-input" id="bin" placeholder="0" data-base="2">
+      <button class="copy-btn" onclick="copyValue('bin')">copy</button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="custom-section">
+      <div class="custom-base-label">BASE</div>
+      <input class="custom-base-input" id="customBase" type="number" min="2" max="36" value="36" title="Base (2–36)">
+      <input class="custom-value-input" id="custom" placeholder="0" data-base="custom">
+      <button class="copy-btn" onclick="copyValue('custom')">copy</button>
+    </div>
+
+    <div class="bit-display">
+      <div class="bit-display-title">32-bit representation</div>
+      <div class="bit-groups" id="bitGroups"></div>
+      <div class="bit-label-row" id="bitLabels"></div>
+    </div>
+
+    <div class="status-bar" id="status"></div>
+  </div>
+
+  <script>
+    const inputs = {
+      hex: document.getElementById('hex'),
+      dec: document.getElementById('dec'),
+      oct: document.getElementById('oct'),
+      bin: document.getElementById('bin'),
+      custom: document.getElementById('custom'),
+    };
+    const customBaseInput = document.getElementById('customBase');
+    const statusBar = document.getElementById('status');
+
+    let currentValue = null; // BigInt or null
+
+    function validChars(base) {
+      const chars = '0123456789abcdefghijklmnopqrstuvwxyz';
+      return chars.slice(0, base);
+    }
+
+    function parseInput(str, base) {
+      const s = str.trim().toLowerCase();
+      if (!s || s === '-') return null;
+      const valid = validChars(base);
+      for (const ch of s.replace(/^-/, '')) {
+        if (!valid.includes(ch)) return null;
+      }
+      try {
+        return BigInt(parseInt(s, base));
+      } catch {
+        return null;
+      }
+    }
+
+    function formatBigInt(n, base) {
+      if (n === null) return '';
+      if (n >= 0n) return n.toString(base).toUpperCase();
+      // For negative, show minus + absolute value in base
+      return '-' + (-n).toString(base).toUpperCase();
+    }
+
+    function updateBits(n) {
+      const container = document.getElementById('bitGroups');
+      const labels = document.getElementById('bitLabels');
+      container.innerHTML = '';
+      labels.innerHTML = '';
+
+      // Use 32-bit two's complement for display
+      let bits = [];
+      if (n !== null) {
+        let val = n;
+        // Clamp to 32-bit signed
+        val = BigInt.asIntN(32, val);
+        const unsigned = BigInt.asUintN(32, val);
+        for (let i = 31; i >= 0; i--) {
+          bits.push((unsigned >> BigInt(i)) & 1n);
+        }
+      } else {
+        bits = Array(32).fill(0n);
+      }
+
+      // Render in groups of 4
+      for (let g = 0; g < 8; g++) {
+        const group = document.createElement('div');
+        group.className = 'bit-group';
+        for (let b = 0; b < 4; b++) {
+          const idx = g * 4 + b;
+          const bitEl = document.createElement('div');
+          bitEl.className = 'bit' + (bits[idx] === 1n ? ' on' : '');
+          bitEl.textContent = bits[idx].toString();
+          group.appendChild(bitEl);
+        }
+        container.appendChild(group);
+      }
+
+      // Bit index labels every 4
+      for (let g = 0; g < 8; g++) {
+        const groupLabel = document.createElement('div');
+        groupLabel.style.display = 'flex';
+        groupLabel.style.gap = '4px';
+        for (let b = 0; b < 4; b++) {
+          const idx = 31 - (g * 4 + b);
+          const lbl = document.createElement('div');
+          lbl.className = 'bit-index';
+          lbl.textContent = (b === 0 || idx === 0) ? idx : '';
+          groupLabel.appendChild(lbl);
+        }
+        labels.appendChild(groupLabel);
+      }
+    }
+
+    function setStatus(msg, type) {
+      statusBar.textContent = msg;
+      statusBar.className = 'status-bar' + (type ? ' ' + type : '');
+    }
+
+    function updateAll(sourceId, val) {
+      currentValue = val;
+      const customBase = parseInt(customBaseInput.value, 10);
+      const baseMap = { hex: 16, dec: 10, oct: 8, bin: 2 };
+
+      for (const [id, input] of Object.entries(inputs)) {
+        if (id === sourceId) {
+          input.classList.toggle('active', true);
+          input.classList.remove('error');
+          continue;
+        }
+        input.classList.remove('active', 'error');
+        const base = id === 'custom' ? customBase : baseMap[id];
+        input.value = val !== null ? formatBigInt(val, base) : '';
+      }
+
+      updateBits(val);
+      if (val !== null) {
+        setStatus('= ' + val.toString(10) + ' (decimal)', 'ok');
+      } else {
+        setStatus('');
+      }
+    }
+
+    function onInput(id) {
+      const input = inputs[id];
+      const baseMap = { hex: 16, dec: 10, oct: 8, bin: 2 };
+      const customBase = parseInt(customBaseInput.value, 10);
+      const base = id === 'custom' ? customBase : baseMap[id];
+
+      const raw = input.value.trim();
+      if (!raw) {
+        input.classList.remove('active', 'error');
+        updateAll(id, null);
+        return;
+      }
+
+      const val = parseInput(raw, base);
+      if (val === null) {
+        input.classList.add('error');
+        input.classList.remove('active');
+        setStatus('Invalid input for base ' + base, 'err');
+        // Clear others
+        for (const [oid, oinput] of Object.entries(inputs)) {
+          if (oid !== id) { oinput.value = ''; oinput.classList.remove('active', 'error'); }
+        }
+        updateBits(null);
+        return;
+      }
+
+      input.classList.remove('error');
+      updateAll(id, val);
+    }
+
+    // Wire up inputs
+    for (const [id, input] of Object.entries(inputs)) {
+      input.addEventListener('input', () => onInput(id));
+    }
+
+    customBaseInput.addEventListener('change', () => {
+      let base = parseInt(customBaseInput.value, 10);
+      if (isNaN(base) || base < 2) { base = 2; customBaseInput.value = 2; }
+      if (base > 36) { base = 36; customBaseInput.value = 36; }
+      // Re-render custom from current value
+      inputs.custom.classList.remove('active', 'error');
+      inputs.custom.value = currentValue !== null ? formatBigInt(currentValue, base) : '';
+    });
+
+    function copyValue(id) {
+      const val = inputs[id].value;
+      if (!val) return;
+      navigator.clipboard.writeText(val).then(() => {
+        const btn = document.querySelector(`#${id} ~ .copy-btn, [onclick="copyValue('${id}')"]`);
+        const allBtns = document.querySelectorAll('.copy-btn');
+        // Find the right button
+        for (const b of allBtns) {
+          if (b.getAttribute('onclick') === `copyValue('${id}')`) {
+            b.textContent = 'ok!';
+            b.classList.add('copied');
+            setTimeout(() => { b.textContent = 'copy'; b.classList.remove('copied'); }, 1200);
+          }
+        }
+      });
+    }
+
+    // Init bit display
+    updateBits(null);
+  </script>
+</body>
+</html>
